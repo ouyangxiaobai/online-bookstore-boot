@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
+<meta name="author" content="网上书城系统">
+<link rel="shortcut icon" href="http://wfuhui.com/favicon.ico"
+	type="image/x-icon">
+
+<title>网上书城系统</title>
+
+<!-- Bootstrap core CSS -->
+<link href="/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/carousel.css" rel="stylesheet">
+
+<link href="/css/common.css" rel="stylesheet">
+
+<style type="text/css">
+body {
+	padding-top: 70px;
+}
+
+.author{
+	color: #999
+}
+
+.carousel {
+	height: 250px;
+	margin-bottom: 20px;
+}
+
+.carousel .item {
+	height: 250px
+}
+
+.carousel-inner>.item>img {
+	margin: 0 auto;
+	position: static;
+	width: 100%;
+	height: 250px;
+}
+
+.search {
+	text-align: center;
+	margin-bottom: 10px;
+}
+
+.book-name{
+  display: inline-block;
+  white-space: nowrap; 
+  width: 100%; 
+  overflow: hidden;
+  text-overflow:ellipsis;
+}
+</style>
+</head>
+<!-- NAVBAR -->
+<body>
+	<div id="app" v-cloak class="container">
+		<nav class="navbar navbar-default navbar-fixed-top">
+			<div class="container">
+				<div class="navbar-header">
+					<button type="button" class="navbar-toggle collapsed"
+						data-toggle="collapse" data-target="#navbar" aria-expanded="false"
+						aria-controls="navbar">
+						<span class="sr-only">Toggle navigation</span> <span
+							class="icon-bar"></span> <span class="icon-bar"></span> <span
+							class="icon-bar"></span>
+					</button>
+					<a class="navbar-brand" href="/index.html">网上书城系统</a>
+				</div>
+				<div id="navbar" class="navbar-collapse collapse">
+					<ul class="nav navbar-nav">
+					</ul>
+					<ul class="nav navbar-nav navbar-right hidden-sm">
+						<li v-if="user"><a href="/front/user.html">欢迎，{{user.loginName}}</a></li>
+						<li v-if="user"><a href="/front/cart.html">书架</a></li>
+						<li v-if="user"><a href="#" @click="logout()">退出</a></li>
+						<li v-if="!user"><a href="login.html">登录</a></li>
+						<li v-if="!user"><a href="register.html">注册</a></li>
+						<li><a href="/admin/index.html" target="_blank">管理端</a></li>
+					</ul>
+				</div>
+			</div>
+		</nav>
+
+		<!-- Wrap the rest of the page in another container to center all the content. -->
+		<div class="main">
+			<div class="search">
+				<div class="form-inline">
+					<div class="form-group" action="book.html">
+						<input type="text" class="form-control" id="q" name="q"
+							v-model="q" placeholder="请输入小说名称" style="width: 500px">
+					</div>
+					<button class="btn btn-primary" @click="search">查找</button>
+				</div>
+			</div>
+
+			<div class="row">
+				<div class="col-md-12">
+					<div class="row">
+						<div class="col-md-3" v-for="book in bookes">
+							<div class="thumbnail book-item" @click="detail(book.id)">
+								<img :src="book.picUrl" style="height: 260px"
+									class="img-responsive">
+								<div class="caption">
+									<h4 class="book-name">{{book.bookName}}</h4>
+									<p class="author">{{book.author}}</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="page">
+						<ul class="pagination"></ul>
+					</div>
+				</div>
+			</div>
+			<!-- /.row -->
+		</div>
+
+		<!-- FOOTER -->
+		<footer style="text-align: center">
+			<p>
+				&copy;Copyright 2023网上书城 版权所有 | <a style=""
+					href="#">xxxxx</a>
+			</p>
+		</footer>
+
+	</div>
+
+	<!-- Bootstrap core JavaScript
+================================================== -->
+	<!-- Placed at the end of the document so the pages load faster -->
+	<script src="/js/jquery.min.js"></script>
+	<script src="/js/vue.min.js"></script>
+	<script src="/js/bootstrap.min.js"></script>
+	<script src="/plugins/bootstrap-paginator/bootstrap-paginator.js"></script>
+	<script src="/js/front/common.js"></script>
+	<script>
+    var app = new Vue({
+        el: '#app',
+        data: {
+            adverts: [],
+            categories: [],
+            bookes: [],
+            user: null,
+            page: 1,
+			pageSize: 8,
+			q: ''
+        },
+        methods: {
+        	//查询广告
+        	getAdvert: function(){
+            	$.getJSON(domain + "api/advert/list", {}, function(r){
+                  if(r.code == 0){
+                    app.adverts = r.advertList;
+                  }
+                })
+            },
+            
+            //查询分类
+            getCategory: function(){
+            	$.getJSON(domain + "api/category/list", {}, function(r){
+                  if(r.code == 0){
+                    app.categories = r.categoryList;
+                  }
+                })
+            },
+          	//查询小说
+            getBook: function(){
+            	var page = this.page
+				var pageSize = this.pageSize
+				var bookName = this.q;
+            	$.getJSON(domain + "api/book/list", {page: page, limit: pageSize, bookName: bookName}, function(r){
+                  if(r.code == 0){
+                    app.bookes = r.bookList;
+                    var totalPage = r.total % app.pageSize == 0 ? r.total / app.pageSize : r.total / app.pageSize + 1;
+                    if(totalPage != 0){
+	                    app.setPage(totalPage)
+                    }
+                  }
+                })
+            },
+            
+            setPage: function(pageSum){
+				$(".pagination").bootstrapPaginator({
+		            //设置版本号
+		            bootstrapMajorVersion: 3,
+		            // 显示第几页
+		            currentPage: app.page,
+		            // 总页数
+		            totalPages: pageSum,
+		            //当单击操作按钮的时候, 执行该函数, 调用ajax渲染页面
+		            onPageClicked: function (event,originalEvent,type,page) {
+		                // 把当前点击的页码赋值给currentPage, 调用ajax,渲染页面
+		                app.page = page
+		                app.getBook()
+		            }
+		        })
+			},
+
+            detail: function(id){
+                location.href="/front/detail.html?id="+id;
+            },
+
+            selectCategory: function(categoryId){
+                this.getBook();
+            },
+            
+            logout: function(){
+            	localStorage.removeItem("ftoken");
+                localStorage.removeItem("fuser");
+                app.user = null;
+            },
+            search(){
+            	this.getBook(-1)
+            }
+
+        },
+        created: function(){
+            var user = localStorage.getItem("fuser");
+            if(user){
+                this.user = JSON.parse(user);
+            }
+            var q = T.p("q");
+            this.q = decodeURIComponent(q);
+            this.getBook();
+        }
+    })
+</script>
+</body>
+</html>

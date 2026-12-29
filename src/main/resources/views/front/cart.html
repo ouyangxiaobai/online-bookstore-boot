@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
+    <meta name="author" content="网上书城系统">
+    <link rel="shortcut icon" href="http://wfuhui.com/favicon.ico" type="image/x-icon">
+
+    <title>网上书城系统</title>
+
+    <!-- Bootstrap core CSS -->
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/common.css" rel="stylesheet">
+
+    <style type="text/css">
+        body{
+            padding-top:70px;
+        }
+        table {
+			border-bottom: 1px solid #ddd;
+		}
+		a{
+			cursor: pointer;
+		}
+    </style>
+</head>
+<!-- NAVBAR -->
+<body>
+<div id="app" v-cloak class="container">
+    <nav class="navbar navbar-default navbar-fixed-top">
+        <div class="container">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand" href="/index.html">网上书城系统</a>
+            </div>
+            <div id="navbar" class="navbar-collapse collapse">
+                <ul class="nav navbar-nav">
+                    
+                </ul>
+                <ul class="nav navbar-nav navbar-right hidden-sm">
+                    <li v-if="user"><a href="user.html">欢迎，{{user.loginName}}</a></li>
+                    <li v-if="user" class="active"><a href="/front/cart.html">书架</a></li>
+                    <li v-if="user"><a href="#" @click="logout()" >退出</a></li>
+                    <li v-if="!user"><a href="/login.html" >登录</a></li>
+                    <li v-if="!user"><a href="register.html" >注册</a></li>
+                    <li><a href="/admin/index.html" target="_blank">管理端</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Wrap the rest of the page in another container to center all the content. -->
+    <div class="main">
+        <!-- Three categorys of text below the carousel-->
+        <div class="row">
+            <table class="table">
+            	<thead>
+            		<tr>
+            			<td>图片</td>
+            			<td>小说名称</td>
+            			<td>作者</td>
+            			<td>操作</td>
+            		</tr>
+            	</thead>
+            	<tbody>
+            		<tr v-for="(book, index) in bookList">
+            			<td><img alt="" :src="book.picUrl" width="80" height="100"></td>
+            			<td><a @click="detail(book.id)">{{book.bookName}}</a></td>
+            			<td>{{book.author}}</td>
+            			<td><a @click="del(index)">删除</a></td>
+            		</tr>
+            	</tbody>
+            </table>
+            
+        </div><!-- /.row -->
+    </div>
+
+    <!-- FOOTER -->
+    <footer style="text-align: center">
+        <p>&copy;Copyright 2023网上书城 版权所有 | <a style=""  href="#">xxxxx</a></p>
+    </footer>
+
+</div>
+
+<!-- Bootstrap core JavaScript
+================================================== -->
+<!-- Placed at the end of the document so the pages load faster -->
+<script src="/js/jquery.min.js"></script>
+<script src="/js/vue.min.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+<script src="/plugins/bootstrap-paginator/bootstrap-paginator.js"></script>
+<script src="/js/front/common.js"></script>
+<script>
+    var app = new Vue({
+        el: '#app',
+        data: {
+            bookList: [],
+            user: null
+        },
+        methods: {
+
+            logout: function(){
+                localStorage.removeItem("fuser");
+                app.user = null;
+            },
+            
+            del(e){
+              this.bookList.splice(e, 1);
+              var totalAmount = 0;
+              for(var i = 0; i < this.bookList.length; i++){
+                totalAmount += this.bookList[i].price * this.bookList[i].num;
+              }
+              this.totalAmount = totalAmount;
+              localStorage.setItem("shopCart", JSON.stringify(this.bookList));
+            },
+            detail(id){
+            	location.href="detail.html?id="+id
+            }
+
+        },
+        created: function(){
+            var user = localStorage.getItem("fuser");
+            if(user){
+                this.user = JSON.parse(user);
+            }
+         	// 获取书架数据
+            var bookList = localStorage.getItem('shopCart');
+            if (bookList) {
+              this.bookList = JSON.parse(bookList);
+            }
+
+        }
+    })
+</script>
+</body>
+</html>

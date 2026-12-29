@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
+    <meta name="author" content="网上书城系统">
+    <link rel="shortcut icon" href="http://wfuhui.com/favicon.ico" type="image/x-icon">
+
+    <title>网上书城系统</title>
+
+    <!-- Bootstrap core CSS -->
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/plugins/jqfileupload/css/jquery.fileupload.css">
+    <link href="/css/common.css" rel="stylesheet">
+
+    <style type="text/css">
+        body{
+            padding-top:70px;
+        }
+    </style>
+</head>
+<!-- NAVBAR -->
+<body>
+<div id="app" v-cloak class="container">
+    <nav class="navbar navbar-default navbar-fixed-top">
+      <div class="container">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+          <a class="navbar-brand" href="/index.html">网上书城系统</a>
+        </div>
+          <input type="hidden" id="idid" value="{{user.id}}">
+        <div id="navbar" class="navbar-collapse collapse">
+          <ul class="nav navbar-nav navbar-right hidden-sm">
+            <li v-if="user"><a href="user.html" >欢迎，{{user.loginName}}</a></li>
+            <li v-if="user"><a href="/front/cart.html">书架</a></li>
+            <li v-if="user"><a href="#" @click="logout()" >退出</a></li>
+            <li v-if="!user"><a href="/login.html" >登录</a></li>
+            <li v-if="!user"><a href="/register.html" >注册</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Wrap the rest of the page in another container to center all the content. -->
+    <div class="container marketing">
+      <!-- Three columns of text below the carousel-->
+  
+    <div class="row">
+    	<div class="col-md-2">
+    		<div class="list-group">
+			  <a href="#" @click="tabItem(1)" class="list-group-item active">
+			    	个人信息
+			  </a>
+			  <a href="#" @click="tabItem(2)" class="list-group-item">
+			    	我的阅读
+			  </a>
+			</div>
+    	</div>
+    	<div class="col-md-10">
+    		<div id="userinfo" class="col-md-7 col-md-offset-2">
+    			  <div class="form-group" style="text-align: center">
+				    
+				    <span class="fileinput-button">
+				        <!-- The file input field used as target for the file upload widget -->
+				        <input id="avatar" type="file" name="file" multiple>
+				        <img alt="" :src="user.avatarUrl" class="img-circle" width="80" height="80">
+				    </span>
+				  </div>	
+    			  <div class="form-group">
+				    <label for="realName">昵称</label>
+				    <input class="form-control" id="nickname" placeholder="昵称" v-model="user.nickname">
+				  </div>
+				  <div class="form-group">
+				    <label for="realName">姓名</label>
+				    <input class="form-control" id="realName" placeholder="姓名" v-model="user.realName">
+				  </div>
+				  <div class="form-group">
+				    <label for="mobile">手机号码</label>
+				    <input class="form-control" id="mobile" placeholder="手机号码" v-model="user.mobile">
+				  </div>
+				  <div class="form-group">
+				    <label for="mobile">性别</label>
+				    <label class="radio-inline">
+                      <input name="gender" type="radio" v-model="user.gender" value="1">男
+                    </label>
+                    <label class="radio-inline">
+                      <input name="gender" type="radio" v-model="user.gender" value="0">女
+                    </label>
+				  </div>
+				  <button @click="saveUser()" class="btn btn-primary">保存</button>
+    		</div>
+    	</div>
+    </div>
+
+   </div>
+   
+    <!-- FOOTER -->
+    <footer style="text-align: center">
+      <p></p>
+    </footer>
+
+  </div>
+<!-- Bootstrap core JavaScript
+================================================== -->
+<!-- Placed at the end of the document so the pages load faster -->
+<script src="/js/jquery.min.js"></script>
+<script src="/js/vue.min.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+<script src="/plugins/bootstrap-paginator/bootstrap-paginator.js"></script>
+<script src="/plugins/jqfileupload/js/vendor/jquery.ui.widget.js"></script>
+<script src="/plugins/jqfileupload/js/jquery.fileupload.js"></script>
+<script src="/js/front/common.js"></script>
+<script type="text/javascript">
+$(function(){
+	// Change this to the location of your server-side upload handler:
+    var url = "/api/fileupload/upload";
+    $('#avatar').fileupload({
+        url: url,
+        dataType: 'json',
+        done: function (e, data) {
+            if(data.result.code == 0){
+            	console.log(data.result);
+            	app.user.avatarUrl = data.result.url;
+            }
+        }
+    }).prop('disabled', !$.support.fileInput)
+        .parent().addClass($.support.fileInput ? undefined : 'disabled');
+})
+/**
+ * [获取表单所有项转换为json字符串]
+ * @param  {[type]}  id     [表单id]
+ */
+serializeObject = function serializeObject(id) {
+    const result = $("#"+id).serializeArray();
+    let params = {};
+    //DOM对象转换为jQuery对象：$(DOM对象)
+    $(result).each((index, value) => {
+        //index当前循环的索引，value当前循环的元素
+        params[value.name] = value.value;
+})
+    return JSON.stringify(params);
+}
+console.log(serializeObject("userinfo"));
+var app = new Vue({
+	el:'#app',
+	data:{
+		user: {},
+		tab: 1,
+		orderList: [],
+		evaluate: {}
+	},
+	beforeCreate: function(){
+		if(self != top){
+			top.location.href = self.location.href;
+		}
+	},
+	methods: {
+		tabItem: function(i){
+			if(i == 2){
+				location.href="history.html"
+			}
+		},
+	    refreshCode: function(){
+	        this.src = "captcha.jpg?t=" + $.now();
+	    },
+	    getUser: function(){
+	    	$.ajax({
+	            type: "GET",
+	              url: domain + "api/member/info",
+	              contentType: "application/json",
+	              headers: {
+	                token: localStorage.getItem("ftoken")
+	              },
+	              data: {},
+	              success: function(r){
+	                debugger;
+	                app.user = r.member;
+	            }
+	        });
+	    },
+	    saveUser: function(){
+		    debugger;
+	    	var user = app.user;
+	    	$.ajax({
+	            type: "POST",
+	              url: domain + "api/member/update",
+	              contentType: "application/json",
+	              headers: {
+	                token: localStorage.getItem("ftoken")
+	              },
+	              data: JSON.stringify(user),
+	              success: function(r){
+	                if(r.code === 0){
+	                	alert("修改成功");
+	              }else{
+	                alert(r.msg);
+	              }
+	            }
+	          });
+	    },
+	    logout: function(){
+          localStorage.removeItem("fuser");
+          app.user = null;
+          location.href="/login.html"
+        }
+	},
+	created: function(){
+		var tab = T.p("tab");
+		var user = localStorage.getItem("fuser");
+        if(user){
+          this.user = JSON.parse(user);
+        }else{
+        	
+        }
+        this.getUser();
+	}
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
+    <meta name="author" content="网上书城系统">
+    <link rel="shortcut icon" href="http://wfuhui.com/favicon.ico" type="image/x-icon">
+
+    <title>网上书城系统</title>
+
+    <!-- Bootstrap core CSS -->
+    <link href="/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/common.css" rel="stylesheet">
+
+    <style type="text/css">
+        body{
+            padding-top:70px;
+        }
+        pre {
+			white-space: pre-wrap;       /* css-3 */
+			white-space: -moz-pre-wrap;  /* Mozilla, since 1999 */
+			white-space: -pre-wrap;      /* Opera 4-6 */
+			white-space: -o-pre-wrap;    /* Opera 7 */
+			word-wrap: break-word;       /* Internet Explorer 5.5+ */
+			word-break:break-all;
+			overflow:hidden;
+		}
+		.user{
+			display: flex;
+			align-items: center;
+			margin-bottom: 6px;
+		}
+		
+		.user .nickname{
+			flex: 1
+		}
+		
+		.user .avatar{
+			width: 30px;
+			height: 30px;
+			margin-right: 4px
+		}
+		
+		.tab-pane{
+			padding: 10px
+		}
+    </style>
+</head>
+<!-- NAVBAR -->
+<body>
+<div id="app" v-cloak class="container">
+    <nav class="navbar navbar-default navbar-fixed-top">
+        <div class="container">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                    <span class="icon-bar"></span>
+                </button>
+                <a class="navbar-brand" href="/index.html">网上书城系统</a>
+            </div>
+            <div id="navbar" class="navbar-collapse collapse">
+                <ul class="nav navbar-nav">
+                    
+                </ul>
+                <ul class="nav navbar-nav navbar-right hidden-sm">
+                    <li v-if="user"><a href="user.html">欢迎，{{user.loginName}}</a></li>
+                    <li v-if="user"><a href="/front/cart.html">书架</a></li>
+                    <li v-if="user"><a href="#" @click="logout()" >退出</a></li>
+                    <li v-if="!user"><a href="/login.html" >登录</a></li>
+                    <li v-if="!user"><a href="/register.html" >注册</a></li>
+                    <li><a href="/admin/index.html" target="_blank">管理端</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Wrap the rest of the page in another container to center all the content. -->
+    <div class="main">
+      <!-- Three columns of text below the carousel-->
+      <div class="row">
+        <div class="col-md-4">
+          	<img :src="book.picUrl" width="180px" height="220px" />
+        </div>
+        <div class="col-md-8" style="padding-top: 20px">
+          <h3>{{book.bookName}}</h3>
+          <p>作者：<span class="price">{{book.author}}</span></p>
+          <p>出版社：<span class="price">{{book.press}}</span></p>
+          <p>
+          	<button type="button" class="btn btn-warning" @click="addShopCart">加入书架</button>
+            <button type="button" class="btn btn-primary" @click="read">立即阅读</button>
+          </p>
+        </div><!-- /.col-md-3 -->
+      </div><!-- /.row -->
+
+      <div class="row" style="margin-top: 20px">
+        <ul class="nav nav-tabs" role="tablist">
+			    <li role="presentation" class="active"><a href="#detail" aria-controls="detail" role="tab" data-toggle="tab">简介</a></li>
+			    <li role="presentation"><a href="#evaluation" aria-controls="evaluation" role="tab" data-toggle="tab">留言</a></li>
+			  </ul>
+			
+			  <!-- Tab panes -->
+			  <div class="tab-content">
+			    <div role="tabpanel" class="tab-pane active" id="detail">
+			    	<pre v-html="book.describe"></pre>
+			    </div>
+			    <div role="tabpanel" class="tab-pane" id="evaluation">
+			    	<div v-for="comment in commentList">
+			    	  <div class="user">
+						  <img class="media-object avatar" :src="comment.member.avatarUrl" alt="">
+						  <div class="nickname">{{comment.member.nickname}}</div>
+						  <div class="time">
+						  	<div>{{comment.createTime}}</div>
+						  </div>
+					  </div>
+					  <div class="content">
+					    {{comment.content}}
+					  </div>
+					  <hr>
+					</div>
+					
+					<div class="form-group">
+					    <textarea rows="" cols="" class="form-control" placeholder="留言" v-model="content"></textarea>
+					  </div>
+					  
+					  <div class="form-group" style="text-align: right">
+					  	<button @click="saveComment" class="btn btn-primary">保存</button>
+					  </div>
+					  <hr>
+			    </div>
+			  </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer style="text-align: center">
+      <p>&copy;Copyright 2023网上书城 版权所有 | <a style=""  href="#">xxxxx</a></p>
+    </footer>
+  </div>
+  <!-- Bootstrap core JavaScript
+  ================================================== -->
+  <!-- Placed at the end of the document so the pages load faster -->
+<script src="/js/jquery.min.js"></script>
+<script src="/js/vue.min.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+<script src="/plugins/bootstrap-paginator/bootstrap-paginator.js"></script>
+<script src="/js/front/common.js"></script>
+	<script>   
+    
+	var app = new Vue({
+	  el: '#app',
+	  data: {
+		book: {},
+        user: null,
+        commentList: [],
+        content: ''
+	  },
+      methods: {
+        getBook: function(id){
+          $.getJSON(domain + "api/book/detail", {id: id}, function(r){
+            if(r.code == 0){
+              app.book = r.book;
+            }
+          })
+        },
+        getComment(id){
+      		$.getJSON(domain + "api/evaluation/list", {bookId: id}, function(r){
+              if(r.code == 0){
+                app.commentList = r.evaluations;
+              }
+            })
+      	},
+        saveComment(){
+        	var token = localStorage.getItem("ftoken");
+      		if(!token){
+      			location.href="/login.html"
+      			return;
+      		}
+            var user = localStorage.getItem("fuser");
+            if(user){
+                this.user = JSON.parse(user);
+            }
+            var id=user.id;
+      		var comment = {
+      			content: app.content,
+      			bookId: app.book.id,
+                memberId: id
+      		};
+	    	$.ajax({
+	            type: "POST",
+	              url: domain + "api/evaluation/save",
+	              contentType: "application/json",
+	              headers: {
+	                token: localStorage.getItem("ftoken")
+	              },
+	              data: JSON.stringify(comment),
+	              success: function(r){
+	                if(r.code === 0){
+	                	alert("保存成功");
+                        location.reload();
+	              }else{
+	                alert(r.msg);
+	              }
+	            }
+	        });
+        },
+        addShopCart: function (e) {
+          // 加入书架
+          var bookList = localStorage.getItem("shopCart");
+          var book = app.book;
+          var num = 1;
+          if (bookList) {
+        	bookList = JSON.parse(bookList);
+        	var isExist = false;
+            for (var i = 0; i < bookList.length; i++) {
+              if (bookList[i].id == book.id) {
+                bookList[i].num += 1;
+                isExist = true;
+                break;
+              }
+            }
+            
+            if(!isExist){
+            	var temp = {
+                  id: book.id,
+                  bookName: book.bookName,
+                  picUrl: book.picUrl,
+                  price: book.price,
+                  author: book.author,
+                  num: num
+                }
+                bookList.push(temp);
+            }
+          } else {
+            bookList = [{
+              id: book.id,
+              bookName: book.bookName,
+              picUrl: book.picUrl,
+              price: book.price,
+              author: book.author,
+              num: 1
+            }];
+          }
+          localStorage.setItem("shopCart", JSON.stringify(bookList));
+          alert("加入书架成功");
+        },
+        read: function(){
+          location.href="chapter.html?id="+this.book.id
+        }
+      },
+      created: function(){
+        var id = T.p("id");
+        this.getBook(id);
+        this.getComment(id);
+        var user = localStorage.getItem("fuser");
+        if(user){
+          this.user = JSON.parse(user);
+        }
+      }
+	})
+	</script>
+  </body>
+</html>

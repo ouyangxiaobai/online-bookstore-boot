@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>章节</title>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
+	<link rel="stylesheet" href="/css/bootstrap.min.css">
+	<link rel="stylesheet" href="/css/font-awesome.min.css">
+	<link rel="stylesheet" href="/css/AdminLTE.min.css">
+
+	<link rel="stylesheet" href="/plugins/bootstrap-table/bootstrap-table.min.css">
+	<link rel="stylesheet" href="/css/_all-skins.min.css">
+	<link rel="stylesheet" href="/css/AdminLTE.min.css">
+	<link rel="stylesheet" href="/css/main.css">
+
+</head>
+<body class="hold-transition skin-blue sidebar-mini">
+<div id="rrapp" v-cloak class="wrapper">
+  <main-header></main-header>
+  <main-sidebar></main-sidebar>
+  <!-- Content Wrapper. Contains page content -->
+  <div class="content-wrapper">
+    <!-- Content Header (Page header) -->
+    <content-header title="章节管理"></content-header>
+    <!-- Main content -->
+    <section class="content">
+	<div v-show="showList">
+		<div class="box">
+			<div class="box-header with-border">
+              <h3 class="box-title">列表</h3>
+            </div><!-- /.box-header -->
+            <div class="box-body">
+				<div class="form-group">
+					<div class="form-group col-sm-2">
+						<input type="text" class="form-control" v-model="q.title" @keyup.enter="query" placeholder="标题">
+					</div>
+					<a class="btn btn-default" @click="query">查询</a>
+					<a class="btn btn-primary" @click="add"><i class="fa fa-plus"></i>&nbsp;新增</a>
+					<a class="btn btn-primary" @click="update"><i class="fa fa-pencil-square-o"></i>&nbsp;修改</a>
+					<a class="btn btn-primary" @click="del"><i class="fa fa-trash-o"></i>&nbsp;删除</a>
+				</div>
+			    <table id="table"></table>
+			</div>
+		</div>	
+    </div>
+    
+    <div v-show="!showList">
+		<div class="box">
+			<div class="box-header with-border">
+              <h3 class="box-title">{{title}}</h3>
+            </div><!-- /.box-header -->
+            <div class="box-body">
+		<form class="form-horizontal">
+					<div class="form-group">
+			   	<div class="col-sm-2 control-label">标题</div>
+			   	<div class="col-sm-7">
+			      <input type="text" class="form-control" v-model="chapter.title" placeholder="标题"/>
+			    </div>
+			</div>
+			<div class="form-group">
+			   	<div class="col-sm-2 control-label">小说</div>
+			   	<div class="col-sm-7">
+			      <select class="form-control" v-model="chapter.bookId">
+			      	<option value="">--请选择小说--</option>
+			      	<option v-for="book in bookList" :value="book.id">{{book.bookName}}</option>
+			      </select>
+			    </div>
+			</div>
+			<div class="form-group">
+			   	<div class="col-sm-2 control-label">内容</div>
+			   	<div class="col-sm-7">
+			      <!-- 加载编辑器的容器 -->
+				  <script id="container" name="content" type="text/plain" style="height: 400px">
+        			{{chapter.content}}
+    			  </script>
+			    </div>
+			</div>
+							<div class="form-group">
+				<div class="col-sm-2 control-label"></div> 
+				<input type="button" class="btn btn-primary" @click="saveOrUpdate" value="确定"/>
+				&nbsp;&nbsp;<input type="button" class="btn btn-warning" @click="reload" value="返回"/>
+			</div>
+		</form>
+		</div>
+	</div>
+	</div>
+	</section>
+  </div>
+</div>
+<script src="/js/jquery.min.js"></script>
+<script src="/plugins/layer/layer.js"></script>
+<script src="/js/bootstrap.min.js"></script>
+<script src="/js/vue.min.js"></script>
+<script src="/plugins/bootstrap-table/bootstrap-table.min.js"></script>
+<script src="/js/bootstrap-table-zh-CN.min.js"></script>
+<script src="/plugins/ueditor/ueditor.config.js"></script>
+<script src="/plugins/ueditor/ueditor.all.min.js"></script>
+<script src="/js/app.js"></script>
+<script src="/js/admin/components.js"></script>
+<script src="/js/admin/common.js"></script>
+<script src="/js/admin/book/chapter.js"></script>
+<script type="text/javascript">
+var ue = UE.getEditor('container',{
+    toolbars: [
+        ['fullscreen', 'source', 'undo', 'redo', 'bold', 'italic', 'underline', 'fontborder', 'simpleupload']
+    ],
+    autoHeightEnabled: true,
+    autoFloatEnabled: true
+});
+</script>
+</body>
+</html>

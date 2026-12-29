@@ -1,0 +1,55 @@
+
+server:
+    tomcat:
+        uri-encoding: UTF-8
+    port: 10001
+    context-path: /
+
+spring:
+    jmx:
+        default-domain: novel-server
+
+    profiles:
+        active: dev
+    datasource:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driverClassName: com.mysql.jdbc.Driver
+
+    jackson:
+        time-zone: GMT+8
+        date-format: yyyy-MM-dd HH:mm:ss
+    servlet:
+        multipart:
+            max-file-size: 100MB
+            max-request-size: 100MB
+            enabled: true
+
+    resources:
+        static-locations: classpath:/static/,classpath:/views/,file:${fileupload.filepath}
+
+mybatis:
+    mapperLocations: classpath:mapper/**/*.xml
+    configLocation: classpath:mybatis.xml
+
+jwt:
+
+    secret: ""
+
+    expire: 604800
+    header: token
+
+wechat:
+  miniapp:
+    appid: ""
+    secret: ""
+    token: ""
+    aesKey: ""
+    msgDataFormat: JSON
+  pay:
+    appId: ""
+    mchId: ""
+    mchKey: ""
+    subAppId: ""
+    subMchId: ""
+    keyPath: ""
+    notifyUrl: ""

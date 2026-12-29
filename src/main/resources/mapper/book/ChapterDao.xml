@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.wfuhui.modules.book.dao.ChapterDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.wfuhui.modules.book.entity.ChapterEntity" id="chapterMap">
+        <result property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="bookId" column="book_id"/>
+        <result property="sort" column="sort"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+	<select id="queryObject" resultType="com.wfuhui.modules.book.entity.ChapterEntity">
+		select * from book_chapter where id = #{value}
+	</select>
+	
+	<select id="queryByBookId" resultType="com.wfuhui.modules.book.entity.ChapterEntity">
+		select id, title, sort from book_chapter where book_id = #{value}
+	</select>
+
+	<select id="queryList" resultType="com.wfuhui.modules.book.entity.ChapterEntity">
+		select c.id, c.title, c.create_time, b.book_name as 'book.bookName', sort from book_chapter c left join book_book b on b.id = c.book_id
+		<where>
+			<if test="title != null and title != ''">
+				and c.title like '%${title}%'
+			</if>
+			<if test="bookId != null">
+				and c.book_id = #{bookId}
+			</if>
+		</where>
+        <choose>
+            <when test="sidx != null and sidx.trim() != ''">
+                order by ${sidx} ${order}
+            </when>
+			<otherwise>
+                order by id desc
+			</otherwise>
+        </choose>
+		<if test="offset != null and limit != null">
+			limit #{offset}, #{limit}
+		</if>
+	</select>
+	
+ 	<select id="queryTotal" resultType="int">
+		select count(*) from book_chapter c
+		<where>
+			<if test="title != null and title != ''">
+				and c.title like '%${title}%'
+			</if>
+		</where>
+	</select>
+	 
+	<insert id="save" parameterType="com.wfuhui.modules.book.entity.ChapterEntity" useGeneratedKeys="true" keyProperty="id">
+		insert into book_chapter
+		(
+			`title`, 
+			`content`, 
+			`book_id`, 
+			`sort`, 
+			`create_time`
+		)
+		values
+		(
+			#{title}, 
+			#{content}, 
+			#{bookId}, 
+			#{sort}, 
+			#{createTime}
+		)
+	</insert>
+	 
+	<update id="update" parameterType="com.wfuhui.modules.book.entity.ChapterEntity">
+		update book_chapter 
+		<set>
+			<if test="title != null">`title` = #{title}, </if>
+			<if test="content != null">`content` = #{content}, </if>
+			<if test="bookId != null">`book_id` = #{bookId}, </if>
+			<if test="createTime != null">`create_time` = #{createTime}</if>
+		</set>
+		where id = #{id}
+	</update>
+	
+	<delete id="delete">
+		delete from book_chapter where id = #{value}
+	</delete>
+	
+	<delete id="deleteBatch">
+		delete from book_chapter where id in 
+		<foreach item="id" collection="array" open="(" separator="," close=")">
+			#{id}
+		</foreach>
+	</delete>
+
+</mapper>
